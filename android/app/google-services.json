@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "86494266417",
+    "project_id": "skincare-si",
+    "storage_bucket": "skincare-si.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:86494266417:android:deedbbb27712245aa70110",
+        "android_client_info": {
+          "package_name": "com.example.project_eco_flutter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEzjOULeHa3aJrOZRRsiuyVQFxlwhSnL8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
