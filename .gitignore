@@ -46,3 +46,18 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Dart backend
+**/.dart_tool/
+**/build/
+
+# Flutter temporary files
+linux/flutter/ephemeral/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local IDE files
+.vscode/
