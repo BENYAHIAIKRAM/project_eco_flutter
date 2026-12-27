@@ -1,17 +1,67 @@
-# project_eco_flutter
+# Skin Care E-Commerce
 
-A new Flutter project.
+## Présentation
+Skin Care E-Commerce est une application e-commerce développée avec Flutter. Elle permet aux utilisateurs de consulter et d'acheter des produits de soins de la peau. L'administrateur peut gérer les produits, les catégories et les commandes.
 
-## Getting Started
+## Technologies utilisées
+- Frontend : Flutter, Dart
+- Backend : Dart
+- Base de données : MongoDB
+- Authentification : Firebase Authentication
+- Graphiques et statistiques : fl_chart
+- Environnement de développement : Android Studio
+- Gestion de versions : Git et GitHub
 
-This project is a starting point for a Flutter application.
+## Fonctionnalités
 
-A few resources to get you started if this is your first Flutter project:
+### Espace utilisateur
+- Inscription et connexion
+- Consultation et recherche de produits
+- Gestion du panier et des favoris
+- Création et suivi des commandes
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+### Espace administrateur
+- Tableau de bord avec statistiques et graphiques
+- Gestion des produits et des catégories
+- Consultation et gestion des commandes
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Installation et exécution
+
+### 1. Installer les dépendances
+Depuis le dossier principal :
+
+```bash
+flutter pub get
+```
+
+### 2. Configurer Firebase et MongoDB
+Configurer Firebase Authentication et l'URI de connexion MongoDB dans le backend.
+
+### 3. Lancer le backend
+Depuis le dossier `skincare_api` :
+
+```bash
+dart pub get
+dart run
+```
+
+Le serveur démarre sur le port **8080**.
+
+### 4. Lancer l'application Flutter
+Depuis le dossier principal :
+
+```bash
+flutter run -d chrome
+```
+
+## Base de données
+La base MongoDB `skincare_db` contient les collections suivantes :
+- users
+- products
+- categories
+- carts
+- favorites
+- orders
+
+## Équipe
+Projet réalisé en binôme par **Salma et Ikram**.

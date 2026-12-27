@@ -502,6 +502,76 @@ Future<void> main() async {
       return Response.ok('Suppression effectuée');
     });
   }
+  // =========================
+  // ADMIN : GESTION DES COMMANDES
+  // =========================
+
+  // Récupérer toutes les commandes
+  router.get('/admin/orders', (Request request) async {
+    try {
+      final data = await orders.find().toList();
+
+      final result = data.map((order) {
+        return {
+          'id': order['_id'].toHexString(),
+          'uid': order['uid'],
+          'items': order['items'],
+          'total': order['total'],
+          'status': order['status'],
+          'createdAt': order['createdAt'],
+        };
+      }).toList();
+
+      return Response.ok(
+        jsonEncode(result),
+        headers: {'Content-Type': 'application/json'},
+      );
+    } catch (e) {
+      return Response.internalServerError(
+        body: 'Erreur lors du chargement des commandes : $e',
+      );
+    }
+  });
+
+  // Modifier le statut d'une commande
+  router.put('/admin/orders/<id>', (Request request, String id) async {
+    try {
+      final body = jsonDecode(await request.readAsString());
+      final status = body['status']?.toString();
+
+      const allowedStatuses = [
+        'Confirmée',
+        'En préparation',
+        'Expédiée',
+        'Livrée',
+        'Annulée',
+      ];
+
+      if (status == null || !allowedStatuses.contains(status)) {
+        return Response(400, body: 'Statut invalide');
+      }
+
+      final orderId = ObjectId.parse(id);
+
+      final result = await orders.updateOne(
+        where.id(orderId),
+        modify.set('status', status),
+      );
+
+      if (result.nMatched == 0) {
+        return Response.notFound('Commande introuvable');
+      }
+
+      return Response.ok(
+        jsonEncode({'message': 'Statut modifié avec succès'}),
+        headers: {'Content-Type': 'application/json'},
+      );
+    } catch (e) {
+      return Response.internalServerError(
+        body: 'Erreur lors de la modification : $e',
+      );
+    }
+  });
 
   // =========================
   // DEMARRAGE DU SERVEUR
@@ -513,3 +583,5 @@ Future<void> main() async {
 
   print('API demarree sur le port ${server.port}');
 }
+
+
