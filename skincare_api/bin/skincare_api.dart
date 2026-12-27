@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
@@ -11,8 +10,7 @@ Middleware corsMiddleware() {
     return (Request request) async {
       const corsHeaders = {
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods':
-        'GET, POST, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
         'Access-Control-Allow-Headers':
         'Origin, Content-Type, Accept, Authorization',
       };
@@ -24,19 +22,14 @@ Middleware corsMiddleware() {
       final response = await innerHandler(request);
 
       return response.change(
-        headers: {
-          ...response.headers,
-          ...corsHeaders,
-        },
+        headers: {...response.headers, ...corsHeaders},
       );
     };
   };
 }
 
 Future<void> main() async {
-  final db = await Db.create(
-    'mongodb://127.0.0.1:27017/skincare_db',
-  );
+  final db = await Db.create('mongodb://127.0.0.1:27017/skincare_db');
 
   await db.open();
   print('MongoDB connecte avec succes !');
@@ -48,11 +41,12 @@ Future<void> main() async {
   final users = db.collection('users');
   final favorites = db.collection('favorites');
   final router = Router();
-// =========================
-// UTILISATEURS
-// =========================
 
-// Ajouter ou mettre à jour un utilisateur
+  // =========================
+  // UTILISATEURS
+  // =========================
+
+  // Ajouter ou mettre à jour un utilisateur
   router.post('/users', (Request request) async {
     try {
       final body = jsonDecode(await request.readAsString());
@@ -61,14 +55,11 @@ Future<void> main() async {
       final name = body['name']?.toString();
       final email = body['email']?.toString();
 
-      if (uid == null || uid.isEmpty ||
-          email == null || email.isEmpty) {
+      if (uid == null || uid.isEmpty || email == null || email.isEmpty) {
         return Response(400, body: 'UID et email obligatoires');
       }
 
-      final existingUser = await users.findOne(
-        where.eq('uid', uid),
-      );
+      final existingUser = await users.findOne(where.eq('uid', uid));
 
       if (existingUser != null) {
         await users.updateOne(
@@ -94,13 +85,11 @@ Future<void> main() async {
         headers: {'Content-Type': 'application/json'},
       );
     } catch (e) {
-      return Response.internalServerError(
-        body: 'Erreur utilisateur : $e',
-      );
+      return Response.internalServerError(body: 'Erreur utilisateur : $e');
     }
   });
 
-// Récupérer un utilisateur par son UID
+  // Récupérer un utilisateur par son UID
   router.get('/users/<uid>', (Request request, String uid) async {
     try {
       final user = await users.findOne(where.eq('uid', uid));
@@ -126,17 +115,14 @@ Future<void> main() async {
     }
   });
 
+  // =========================
+  // FAVORIS
+  // =========================
 
-// =========================
-// FAVORIS
-// =========================
-
-// Récupérer les favoris d'un utilisateur
+  // Récupérer les favoris d'un utilisateur
   router.get('/favorites/<uid>', (Request request, String uid) async {
     try {
-      final favoriteItems = await favorites.find(
-        where.eq('uid', uid),
-      ).toList();
+      final favoriteItems = await favorites.find(where.eq('uid', uid)).toList();
 
       final result = <Map<String, dynamic>>[];
 
@@ -161,7 +147,7 @@ Future<void> main() async {
     }
   });
 
-// Ajouter un favori
+  // Ajouter un favori
   router.post('/favorites', (Request request) async {
     try {
       final body = jsonDecode(await request.readAsString());
@@ -174,9 +160,7 @@ Future<void> main() async {
         return Response(400, body: 'UID et productId obligatoires');
       }
 
-      final product = await products.findOne(
-        where.eq('id', productId),
-      );
+      final product = await products.findOne(where.eq('id', productId));
 
       if (product == null) {
         return Response.notFound('Produit introuvable');
@@ -210,26 +194,24 @@ Future<void> main() async {
     }
   });
 
-// Supprimer un favori
-  router.delete(
-    '/favorites/<uid>/<productId>',
-        (Request request, String uid, String productId) async {
-      try {
-        await favorites.deleteOne(
-          where.eq('uid', uid).eq('productId', productId),
-        );
+  // Supprimer un favori
+  router.delete('/favorites/<uid>/<productId>',
+          (Request request, String uid, String productId) async {
+        try {
+          await favorites.deleteOne(
+            where.eq('uid', uid).eq('productId', productId),
+          );
 
-        return Response.ok(
-          jsonEncode({'message': 'Favori supprimé'}),
-          headers: {'Content-Type': 'application/json'},
-        );
-      } catch (e) {
-        return Response.internalServerError(
-          body: 'Erreur lors de la suppression : $e',
-        );
-      }
-    },
-  );
+          return Response.ok(
+            jsonEncode({'message': 'Favori supprimé'}),
+            headers: {'Content-Type': 'application/json'},
+          );
+        } catch (e) {
+          return Response.internalServerError(
+            body: 'Erreur lors de la suppression : $e',
+          );
+        }
+      });
 
   // =========================
   // PRODUITS
@@ -257,7 +239,6 @@ Future<void> main() async {
     );
   });
 
-
   // =========================
   // PANIER
   // =========================
@@ -265,9 +246,7 @@ Future<void> main() async {
   // Récupérer le panier d'un utilisateur
   router.get('/cart/<uid>', (Request request, String uid) async {
     try {
-      final data = await cart.find(
-        where.eq('uid', uid),
-      ).toList();
+      final data = await cart.find(where.eq('uid', uid)).toList();
 
       return Response.ok(
         jsonEncode(data),
@@ -293,9 +272,7 @@ Future<void> main() async {
         return Response(400, body: 'UID et productId obligatoires');
       }
 
-      final product = await products.findOne(
-        where.eq('id', productId),
-      );
+      final product = await products.findOne(where.eq('id', productId));
 
       if (product == null) {
         return Response.notFound('Produit introuvable');
@@ -326,73 +303,63 @@ Future<void> main() async {
         headers: {'Content-Type': 'application/json'},
       );
     } catch (e) {
-      return Response.internalServerError(
-        body: 'Erreur lors de l’ajout : $e',
-      );
+      return Response.internalServerError(body: 'Erreur lors de l’ajout : $e');
     }
   });
 
   // Modifier la quantité
-  router.put('/cart/<uid>/<productId>', (
-      Request request,
-      String uid,
-      String productId,
-      ) async {
-    try {
-      final body = jsonDecode(await request.readAsString());
-      final quantity = body['quantity'];
+  router.put('/cart/<uid>/<productId>',
+          (Request request, String uid, String productId) async {
+        try {
+          final body = jsonDecode(await request.readAsString());
+          final quantity = body['quantity'];
 
-      if (quantity is! int || quantity < 1) {
-        return Response(400, body: 'Quantité invalide');
-      }
+          if (quantity is! int || quantity < 1) {
+            return Response(400, body: 'Quantité invalide');
+          }
 
-      final result = await cart.updateOne(
-        where.eq('uid', uid).eq('productId', productId),
-        modify.set('quantity', quantity),
-      );
+          final result = await cart.updateOne(
+            where.eq('uid', uid).eq('productId', productId),
+            modify.set('quantity', quantity),
+          );
 
-      if (result.nMatched == 0) {
-        return Response.notFound('Produit absent du panier');
-      }
+          if (result.nMatched == 0) {
+            return Response.notFound('Produit absent du panier');
+          }
 
-      return Response.ok(
-        jsonEncode({'message': 'Quantité modifiée'}),
-        headers: {'Content-Type': 'application/json'},
-      );
-    } catch (e) {
-      return Response.internalServerError(
-        body: 'Erreur lors de la modification : $e',
-      );
-    }
-  });
+          return Response.ok(
+            jsonEncode({'message': 'Quantité modifiée'}),
+            headers: {'Content-Type': 'application/json'},
+          );
+        } catch (e) {
+          return Response.internalServerError(
+            body: 'Erreur lors de la modification : $e',
+          );
+        }
+      });
 
   // Supprimer un produit du panier
-  router.delete('/cart/<uid>/<productId>', (
-      Request request,
-      String uid,
-      String productId,
-      ) async {
-    try {
-      final result = await cart.deleteOne(
-        where.eq('uid', uid).eq('productId', productId),
-      );
+  router.delete('/cart/<uid>/<productId>',
+          (Request request, String uid, String productId) async {
+        try {
+          final result = await cart.deleteOne(
+            where.eq('uid', uid).eq('productId', productId),
+          );
 
-      if (result.nRemoved == 0) {
-        return Response.notFound('Produit absent du panier');
-      }
+          if (result.nRemoved == 0) {
+            return Response.notFound('Produit absent du panier');
+          }
 
-      return Response.ok(
-        jsonEncode({'message': 'Produit supprimé du panier'}),
-        headers: {'Content-Type': 'application/json'},
-      );
-    } catch (e) {
-      return Response.internalServerError(
-        body: 'Erreur lors de la suppression : $e',
-      );
-    }
-  });
-
-
+          return Response.ok(
+            jsonEncode({'message': 'Produit supprimé du panier'}),
+            headers: {'Content-Type': 'application/json'},
+          );
+        } catch (e) {
+          return Response.internalServerError(
+            body: 'Erreur lors de la suppression : $e',
+          );
+        }
+      });
 
   // =========================
   // COMMANDES
@@ -401,9 +368,7 @@ Future<void> main() async {
   // Récupérer uniquement les commandes d'un utilisateur
   router.get('/orders/<uid>', (Request request, String uid) async {
     try {
-      final data = await orders.find(
-        where.eq('uid', uid),
-      ).toList();
+      final data = await orders.find(where.eq('uid', uid)).toList();
 
       return Response.ok(
         jsonEncode(data),
@@ -427,9 +392,7 @@ Future<void> main() async {
       }
 
       // Récupérer uniquement le panier de cet utilisateur
-      final cartItems = await cart.find(
-        where.eq('uid', uid),
-      ).toList();
+      final cartItems = await cart.find(where.eq('uid', uid)).toList();
 
       if (cartItems.isEmpty) {
         return Response(400, body: 'Votre panier est vide');
@@ -450,9 +413,7 @@ Future<void> main() async {
       final total = orderItems.fold<num>(
         0,
             (sum, item) =>
-        sum +
-            (item['price'] as num) *
-                (item['quantity'] as num),
+        sum + (item['price'] as num) * (item['quantity'] as num),
       );
 
       // Enregistrer la commande avec son propriétaire
@@ -465,9 +426,7 @@ Future<void> main() async {
       });
 
       // Vider uniquement le panier de cet utilisateur
-      await cart.deleteMany(
-        where.eq('uid', uid),
-      );
+      await cart.deleteMany(where.eq('uid', uid));
 
       return Response.ok(
         jsonEncode({
@@ -485,18 +444,72 @@ Future<void> main() async {
   });
 
   // =========================
+  // ADMIN : PRODUITS ET CATEGORIES
+  // =========================
+
+  for (final entry in {'products': products, 'categories': categories}.entries) {
+    final path = entry.key;
+    final collection = entry.value;
+
+    // Chercher un document par son id
+    Future<Map<String, dynamic>?> findById(String id) async {
+      final all = await collection.find().toList();
+      for (final doc in all) {
+        if ('${doc['id'] ?? doc['_id']}' == id) return doc;
+      }
+      return null;
+    }
+
+    // Ajouter
+    router.post('/$path', (Request request) async {
+      final body = Map<String, dynamic>.from(
+          jsonDecode(await request.readAsString()));
+      body.remove('_id');
+      body['id'] = DateTime.now().millisecondsSinceEpoch.toString();
+      await collection.insertOne(body);
+      return Response.ok('Ajout effectué');
+    });
+
+    // Modifier
+    router.put('/$path/<id>', (Request request, String id) async {
+      final doc = await findById(id);
+      if (doc == null) return Response.notFound('Introuvable');
+
+      final body = Map<String, dynamic>.from(
+          jsonDecode(await request.readAsString()));
+      body.remove('_id');
+      body.remove('id');
+      await collection.updateOne(where.eq('_id', doc['_id']), {'\$set': body});
+
+      // Renommer aussi la catégorie dans les produits
+      if (path == 'categories') {
+        await products.updateMany(where.eq('category', doc['name']),
+            modify.set('category', body['name']));
+      }
+      return Response.ok('Modification effectuée');
+    });
+
+    // Supprimer
+    router.delete('/$path/<id>', (Request request, String id) async {
+      final doc = await findById(id);
+      if (doc == null) return Response.notFound('Introuvable');
+
+      if (path == 'categories' &&
+          await products.findOne(where.eq('category', doc['name'])) != null) {
+        return Response(409, body: 'Cette catégorie contient des produits');
+      }
+      await collection.deleteOne(where.eq('_id', doc['_id']));
+      return Response.ok('Suppression effectuée');
+    });
+  }
+
+  // =========================
   // DEMARRAGE DU SERVEUR
   // =========================
 
-  final handler = Pipeline()
-      .addMiddleware(corsMiddleware())
-      .addHandler(router);
+  final handler = Pipeline().addMiddleware(corsMiddleware()).addHandler(router);
 
-  final server = await io.serve(
-    handler,
-    '0.0.0.0',
-    8080,
-  );
+  final server = await io.serve(handler, '0.0.0.0', 8080);
 
   print('API demarree sur le port ${server.port}');
 }

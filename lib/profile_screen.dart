@@ -42,7 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final data = jsonDecode(response.body);
 
         name.text = data['name'] ?? '';
-      } else {
+      } else if (response.statusCode != 404) {
         throw Exception('Impossible de récupérer le profil');
       }
     } catch (e) {

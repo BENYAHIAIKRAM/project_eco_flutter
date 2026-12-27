@@ -1,5 +1,5 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
-
 
 class Product {
   final String id;
@@ -40,11 +40,28 @@ void changeQty(Product p, int delta) {
   cart.value = next;
 }
 
-Widget photo(String name, {double? width, double? height}) => Image.asset(
-  'assets/images/$name.jpg',
-  width: width,
-  height: height,
-  fit: BoxFit.cover,
-  errorBuilder: (_, __, ___) => SizedBox(
-      width: width, height: height, child: const Icon(Icons.spa)),
-);
+// Image choisie (data:), lien internet ou fichier dans assets
+Widget photo(String name, {double? width, double? height}) {
+  Widget missing(BuildContext context, Object error, StackTrace? stack) =>
+      SizedBox(width: width, height: height, child: const Icon(Icons.spa));
+
+  if (name.startsWith('data:')) {
+    return Image.memory(base64Decode(name.split(',').last),
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: missing);
+  }
+  if (name.startsWith('http')) {
+    return Image.network(name,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: missing);
+  }
+  return Image.asset('assets/images/$name.jpg',
+      width: width,
+      height: height,
+      fit: BoxFit.cover,
+      errorBuilder: missing);
+}

@@ -5,7 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'firebase_options.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
-
+import 'admin_dashboard.dart';
+import 'services/admin_api.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -57,7 +58,9 @@ class SkinCareApp extends StatelessWidget {
             return const Scaffold(
                 body: Center(child: CircularProgressIndicator()));
           }
-          return snapshot.hasData ? const HomeScreen() : const LoginScreen();
+          final user = snapshot.data;
+          if (user == null) return const LoginScreen();
+          return isAdmin(user.email) ? const AdminDashboard() : const HomeScreen();
         },
       ),
     );

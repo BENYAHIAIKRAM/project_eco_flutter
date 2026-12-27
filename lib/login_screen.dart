@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'auth_service.dart';
-
+import 'admin_login_screen.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
   @override
@@ -107,6 +107,11 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: () => setState(() => isRegister = !isRegister),
               child: Text(
                   isRegister ? "J'ai déjà un compte" : 'Créer un compte'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const AdminLoginScreen())),
+              child: const Text('Espace administrateur'),
             ),
           ]),
         ),
