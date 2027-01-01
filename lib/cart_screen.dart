@@ -5,6 +5,7 @@ import 'cart_item.dart';
 import 'product.dart';
 import 'services/cart_api.dart';
 import 'services/order_api.dart';
+import 'checkout_screen.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -66,47 +67,18 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   // Valider la commande
-  Future<void> checkout() async {
-    if (isOrdering) return;
+  Future<void> checkout(double total) async {
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CheckoutScreen(total: total),
+      ),
+    );
 
-    setState(() {
-      isOrdering = true;
-    });
-
-    try {
-      final result = await OrderApi.createOrder();
-
-      if (!mounted) return;
-
+    if (result == true && mounted) {
       refreshCart();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Commande confirmée ! Total : '
-                '${(result['total'] as num).toStringAsFixed(2)} DH',
-          ),
-          backgroundColor: Colors.green,
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Erreur : $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          isOrdering = false;
-        });
-      }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<CartItem>>(
@@ -226,13 +198,10 @@ class _CartScreenState extends State<CartScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: isOrdering ? null : checkout,
-                      child: isOrdering
-                          ? const CircularProgressIndicator()
-                          : Text(
-                        'Commander - '
-                            '${total.toStringAsFixed(2)} DH',
-                      ),
+                      onPressed: () => checkout(total),
+                        child: Text(
+                          'Commander - ${total.toStringAsFixed(2)} DH',
+                        ),
                     ),
                   ),
                 ],

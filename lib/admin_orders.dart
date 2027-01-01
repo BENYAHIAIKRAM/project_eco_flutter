@@ -34,7 +34,22 @@ class _AdminOrdersState extends State<AdminOrders> {
       if (!mounted) return;
 
       setState(() {
-        orders = data;
+        orders = List.from(data);
+
+        orders.sort((a, b) {
+          final dateA = DateTime.tryParse(
+            a['createdAt']?.toString() ?? '',
+          );
+          final dateB = DateTime.tryParse(
+            b['createdAt']?.toString() ?? '',
+          );
+
+          if (dateA == null) return 1;
+          if (dateB == null) return -1;
+
+          return dateB.compareTo(dateA);
+        });
+
         loading = false;
       });
     } catch (e) {

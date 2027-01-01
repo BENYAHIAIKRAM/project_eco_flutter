@@ -382,23 +382,54 @@ Future<void> main() async {
   });
 
   // Valider une commande pour l'utilisateur connecté
+
   router.post('/orders', (Request request) async {
     try {
       final body = jsonDecode(await request.readAsString());
-      final uid = body['uid']?.toString();
 
-      if (uid == null || uid.isEmpty) {
-        return Response(400, body: 'UID obligatoire');
+      final uid = body['uid']?.toString();
+      final customerName = body['customerName']?.toString();
+      final phone = body['phone']?.toString();
+      final city = body['city']?.toString();
+      final address = body['address']?.toString();
+      final paymentMethod = body['paymentMethod']?.toString();
+
+      // Vérifier les informations
+      if (uid == null || uid.isEmpty ||
+          customerName == null || customerName.isEmpty ||
+          phone == null || phone.isEmpty ||
+          city == null || city.isEmpty ||
+          address == null || address.isEmpty) {
+        return Response(
+          400,
+          body: 'Veuillez remplir toutes les informations de livraison',
+        );
+      }
+// Vérifier le format du numéro marocain
+      if (!RegExp(r'^0[5-7][0-9]{8}$').hasMatch(phone)) {
+        return Response(
+          400,
+          body: 'Numéro de téléphone marocain invalide',
+        );
+      }
+      // Vérifier le mode de paiement
+      if (paymentMethod != 'cash_on_delivery') {
+        return Response(
+          400,
+          body: 'Mode de paiement invalide',
+        );
       }
 
-      // Récupérer uniquement le panier de cet utilisateur
-      final cartItems = await cart.find(where.eq('uid', uid)).toList();
+      // Récupérer le panier
+      final cartItems = await cart.find(
+        where.eq('uid', uid),
+      ).toList();
 
       if (cartItems.isEmpty) {
         return Response(400, body: 'Votre panier est vide');
       }
 
-      // Copier les produits du panier
+      // Copier les produits
       final orderItems = cartItems.map((item) {
         return <String, dynamic>{
           'productId': item['productId'],
@@ -416,26 +447,44 @@ Future<void> main() async {
         sum + (item['price'] as num) * (item['quantity'] as num),
       );
 
-      // Enregistrer la commande avec son propriétaire
+      // Enregistrer la commande
       await orders.insertOne({
         'uid': uid,
+
+        'customerName': customerName,
+        'phone': phone,
+        'city': city,
+        'address': address,
+
         'items': orderItems,
         'total': total,
-        'status': 'Confirmée',
+
+        'paymentMethod': 'cash_on_delivery',
+        'paymentStatus': 'pending',
+
+        'status': 'En attente',
+
         'createdAt': DateTime.now().toIso8601String(),
       });
 
-      // Vider uniquement le panier de cet utilisateur
-      await cart.deleteMany(where.eq('uid', uid));
+      // Vider le panier
+      await cart.deleteMany(
+        where.eq('uid', uid),
+      );
 
       return Response.ok(
         jsonEncode({
           'message': 'Commande validée avec succès',
           'total': total,
-          'status': 'Confirmée',
+          'status': 'En attente',
+          'paymentMethod': 'cash_on_delivery',
+          'paymentStatus': 'pending',
         }),
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+        },
       );
+
     } catch (e) {
       return Response.internalServerError(
         body: 'Erreur lors de la validation : $e',

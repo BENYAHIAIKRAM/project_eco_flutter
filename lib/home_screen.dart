@@ -12,6 +12,7 @@ import 'profile_screen.dart';
 import 'services/product_api.dart';
 import 'services/category_api.dart';
 import 'orders_screen.dart';
+import 'favorites_screen.dart';
 const categoryImages = {
   'Nettoyants': 'nettoyant',
   'Crèmes': 'creme',
@@ -283,6 +284,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       const CartScreen(),
       const ProfileScreen(),
+      const OrdersScreen(),
+      const FavoritesScreen(),
     ];
 
     return Scaffold(
@@ -364,27 +367,13 @@ class _HomeScreenState extends State<HomeScreen> {
             menu(
               Icons.receipt_long_outlined,
               'Mes commandes',
-                  () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const OrdersScreen(),
-                  ),
-                );
-              },
+                  () => open(4),
             ),
 
             menu(
               Icons.favorite_outline,
               'Mes favoris',
-                  () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const FavoritesScreen(),
-                  ),
-                );
-              },
+                  () => open(5),
             ),
 
             menu(
@@ -414,7 +403,7 @@ class _HomeScreenState extends State<HomeScreen> {
           );
 
           return NavigationBar(
-            selectedIndex: index,
+            selectedIndex: index < 4 ? index : 0,
             onDestinationSelected: (page) => open(page),
             destinations: [
               const NavigationDestination(

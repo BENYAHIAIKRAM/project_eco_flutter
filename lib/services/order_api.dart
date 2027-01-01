@@ -6,7 +6,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 class OrderApi {
   static const String baseUrl = 'http://localhost:8080';
 
-  // Récupérer l'utilisateur connecté
   static String get uid {
     final user = FirebaseAuth.instance.currentUser;
 
@@ -17,8 +16,12 @@ class OrderApi {
     return user.uid;
   }
 
-  // Valider une commande
-  static Future<Map<String, dynamic>> createOrder() async {
+  static Future<Map<String, dynamic>> createOrder({
+    required String customerName,
+    required String phone,
+    required String city,
+    required String address,
+  }) async {
     final response = await http.post(
       Uri.parse('$baseUrl/orders'),
       headers: {
@@ -26,6 +29,11 @@ class OrderApi {
       },
       body: jsonEncode({
         'uid': uid,
+        'customerName': customerName,
+        'phone': phone,
+        'city': city,
+        'address': address,
+        'paymentMethod': 'cash_on_delivery',
       }),
     );
 
@@ -38,7 +46,6 @@ class OrderApi {
     throw Exception(utf8.decode(response.bodyBytes));
   }
 
-  // Récupérer uniquement les commandes de l'utilisateur connecté
   static Future<List<dynamic>> fetchOrders() async {
     final response = await http.get(
       Uri.parse('$baseUrl/orders/$uid'),
